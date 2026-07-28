@@ -1,0 +1,88 @@
+{
+  "tool": "web-a11y-regression-guard",
+  "version": "1.0.0",
+  "scannedAt": "2026-07-27T14:00:00.000Z",
+  "pages": [
+    {
+      "url": "https://example.com/page-a",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensures the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axe-puppeteer",
+          "tags": ["cat.color", "wcag2aa", "wcag143", "ACT"],
+          "nodes": [
+            {
+              "html": "<button style=\"color:#999\">Submit</button>",
+              "target": ["button"],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.85 (foreground color: #999999, background color: #cccccc, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+              "impact": "serious"
+            },
+            {
+              "html": "<p style=\"color:#aaa\">New low-contrast paragraph added</p>",
+              "target": [".intro-text"],
+              "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.2 (foreground color: #aaaaaa, background color: #ffffff, font size: 12pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+              "impact": "serious"
+            }
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "description": "Ensures every form element has a label",
+          "help": "Form elements must have labels",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/label?application=axe-puppeteer",
+          "tags": ["cat.forms", "wcag2a", "wcag412", "section508", "section508.22.n"],
+          "nodes": [
+            {
+              "html": "<input type=\"text\">",
+              "target": ["#search"],
+              "failureSummary": "Fix any of the following:\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Form element does not have an implicit (wrapped) <label>\n  Form element does not have an explicit <label>",
+              "impact": "critical"
+            },
+            {
+              "html": "<input type=\"email\" placeholder=\"enter email\">",
+              "target": ["#signup-email"],
+              "failureSummary": "Fix any of the following:\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Form element does not have an implicit (wrapped) <label>\n  Form element does not have an explicit <label>",
+              "impact": "critical"
+            }
+          ]
+        },
+        {
+          "id": "button-name",
+          "impact": "critical",
+          "description": "Ensures buttons have discernible text",
+          "help": "Buttons must have discernible text",
+          "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/button-name?application=axe-puppeteer",
+          "tags": ["cat.name-role-value", "wcag2a", "wcag412", "section508", "section508.22.a"],
+          "nodes": [
+            {
+              "html": "<button><span class=\"icon-close\"></span></button>",
+              "target": [".close-btn"],
+              "failureSummary": "Fix any of the following:\n  Element does not have inner text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+              "impact": "critical"
+            }
+          ]
+        }
+      ],
+      "passes": 16,
+      "incomplete": 0,
+      "timestamp": "2026-07-27T14:00:00.000Z"
+    },
+    {
+      "url": "https://example.com/page-b",
+      "violations": [],
+      "passes": 24,
+      "incomplete": 0,
+      "timestamp": "2026-07-27T14:00:00.000Z"
+    }
+  ],
+  "summary": {
+    "total": 2,
+    "violations": 4,
+    "passes": 40,
+    "incomplete": 0
+  }
+}
