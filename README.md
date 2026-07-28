@@ -1,5 +1,7 @@
 # Web Accessibility Regression Guard
 
+[![CI](https://github.com/DanielCuevas1208/web-a11y-regression-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielCuevas1208/web-a11y-regression-guard/actions/workflows/ci.yml)
+
 A CI-oriented tool that compares accessibility scans between two builds.
 It blocks only newly introduced regressions with evidence from the scan.
 
@@ -32,7 +34,7 @@ exclusion lists.
 ## Setup
 
 ```bash
-git clone <repo>
+git clone https://github.com/DanielCuevas1208/web-a11y-regression-guard.git
 cd web-a11y-regression-guard
 npm install
 npm run build
