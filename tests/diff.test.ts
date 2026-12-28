@@ -114,3 +114,18 @@ describe("diff", () => {
     });
   });
 });
+
+it("distinguishes a nested target from a single descendant selector", () => {
+  const before = load("baseline.json");
+  before.pages[0].violations[0].nodes[0].target = ["iframe", "button"];
+  const after = structuredClone(before);
+  after.pages[0].violations[0].nodes[0].target = ["iframe button"];
+  expect(diff(before, after).summary).toMatchObject({ newRegressions: 1, fixedIssues: 1 });
+});
+
+it("counts duplicate scan evidence only once", () => {
+  const report = load("baseline.json");
+  const expected = diff(report, report).summary.unchanged;
+  report.pages.push(report.pages[0]);
+  expect(diff(report, report).summary.unchanged).toBe(expected);
+});
