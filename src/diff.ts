@@ -2,7 +2,6 @@ import type {
   ScanReport,
   AxeViolation,
   AxeNode,
-  PageResult,
   Regression,
   NodeKey,
   DiffResult,
@@ -13,17 +12,15 @@ export function diff(
   baseline: ScanReport,
   current: ScanReport
 ): DiffResult {
-  const baselineMap = buildNodeMap(baseline);
-  const currentMap = buildNodeMap(current);
+  const { nodes: baselineMap, rules } = buildNodeMap(baseline);
+  const { nodes: currentMap } = buildNodeMap(current);
 
   const regressions: Regression[] = [];
   const fixed: NodeKey[] = [];
 
-  for (const [key, curNode] of currentMap) {
-    const bazNode = baselineMap.get(key);
-    if (!bazNode) {
-      const { url, ruleId } = parseKey(key);
-      const violation = findViolation(current, url, ruleId)!;
+  for (const [key, { url, violation, node: curNode }] of currentMap) {
+    if (!baselineMap.has(key)) {
+      const ruleId = violation.id;
       regressions.push({
         url,
         ruleId,
@@ -34,26 +31,23 @@ export function diff(
         selector: curNode.target.join(" "),
         html: curNode.html,
         failureSummary: curNode.failureSummary,
-        isNewViolation: !baselineHasRule(baseline, url, ruleId),
+        isNewViolation: !rules.has(JSON.stringify([url, ruleId])),
       });
     }
   }
 
   const regressionViolations = new Set<string>();
   for (const r of regressions) {
-    regressionViolations.add(`${r.url}::${r.ruleId}`);
+    regressionViolations.add(JSON.stringify([r.url, r.ruleId]));
   }
 
-  for (const [key, bazNode] of baselineMap) {
+  for (const [key, { url, violation, node }] of baselineMap) {
     if (!currentMap.has(key)) {
-      const { url, ruleId } = parseKey(key);
-      fixed.push({ url, ruleId, selector: bazNode.target.join(" ") });
+      fixed.push({ url, ruleId: violation.id, selector: node.target.join(" ") });
     }
   }
 
-  const allCurrentNodes = countNodes(current);
-  const allBaselineNodes = countNodes(baseline);
-  const unchanged = allBaselineNodes - fixed.length;
+  const unchanged = baselineMap.size - fixed.length;
 
   return {
     regressions,
@@ -67,61 +61,24 @@ export function diff(
   };
 }
 
-function buildNodeMap(report: ScanReport): Map<string, AxeNode> {
-  const map = new Map<string, AxeNode>();
-  for (const page of report.pages) {
-    for (const violation of page.violations) {
+interface Evidence {
+  url: string;
+  violation: AxeViolation;
+  node: AxeNode;
+}
+
+function buildNodeMap(report: ScanReport) {
+  const nodes = new Map<string, Evidence>();
+  const rules = new Set<string>();
+  for (const { url, violations } of report.pages) {
+    for (const violation of violations) {
+      rules.add(JSON.stringify([url, violation.id]));
       for (const node of violation.nodes) {
-        const key = makeKey(page.url, violation.id, node);
-        map.set(key, node);
+        // Keep selector boundaries intact, even when a selector contains spaces.
+        const key = JSON.stringify([url, violation.id, node.target]);
+        nodes.set(key, { url, violation, node });
       }
     }
   }
-  return map;
-}
-
-function makeKey(url: string, ruleId: string, node: AxeNode): string {
-  const target = node.target.join(" ");
-  return `${url}|||${ruleId}|||${target}`;
-}
-
-function parseKey(key: string): { url: string; ruleId: string } {
-  const [url, ruleId] = key.split("|||");
-  return { url, ruleId };
-}
-
-function findViolation(
-  report: ScanReport,
-  url: string,
-  ruleId: string
-): AxeViolation | undefined {
-  for (const page of report.pages) {
-    if (page.url !== url) continue;
-    for (const v of page.violations) {
-      if (v.id === ruleId) return v;
-    }
-  }
-  return undefined;
-}
-
-function baselineHasRule(
-  baseline: ScanReport,
-  url: string,
-  ruleId: string
-): boolean {
-  for (const page of baseline.pages) {
-    if (page.url !== url) continue;
-    return page.violations.some((v) => v.id === ruleId);
-  }
-  return false;
-}
-
-function countNodes(report: ScanReport): number {
-  let count = 0;
-  for (const page of report.pages) {
-    for (const v of page.violations) {
-      count += v.nodes.length;
-    }
-  }
-  return count;
+  return { nodes, rules };
 }

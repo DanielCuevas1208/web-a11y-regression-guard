@@ -2,34 +2,9 @@
 
 [![CI](https://github.com/DanielCuevas1208/web-a11y-regression-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielCuevas1208/web-a11y-regression-guard/actions/workflows/ci.yml)
 
-A CI-oriented tool that compares accessibility scans between two builds.
-It blocks only newly introduced regressions with evidence from the scan.
+Compare two axe scans in CI and see exactly which elements introduced accessibility failures. Existing issues stay visible in the baseline without blocking every build.
 
-## Problem
-
-Developers add accessibility issues by accident. Running an audit on every
-commit generates too much noise. Teams need a tool that compares the
-current build against a known baseline.
-
-The tool must flag only regressions. It must not fail on pre-existing
-issues. It must provide structured output for CI systems.
-
-## Design
-
-The tool stores scan results as JSON baseline files. Each page scan
-records violations, passes, and incomplete checks from axe-core.
-
-The diff engine compares nodes by URL, rule ID, and CSS selector.
-A node present only in the current scan is a regression. A node present
-only in the baseline is a fixed issue. An entirely new violation rule
-marks all its nodes as new violations.
-
-GitHub Actions workflow commands annotate pull requests. Each regression
-produces a warning or error annotation. A clean diff produces a notice.
-
-The scanner uses Playwright to load pages and axe-core to audit them.
-It supports custom viewports, timeouts, WCAG tag filters, and rule
-exclusion lists.
+[Development plan and acceptance checks](DIRECTION.md)
 
 ## Setup
 
@@ -124,6 +99,32 @@ const result = diff(baseline, current);
 console.log(annotate(result, { mode: "error" }));
 ```
 
+## Problem
+
+Developers add accessibility issues by accident. Running an audit on every
+commit generates too much noise. Teams need a tool that compares the
+current build against a known baseline.
+
+The tool must flag only regressions. It must not fail on pre-existing
+issues. It must provide structured output for CI systems.
+
+## Design
+
+The tool stores scan results as JSON baseline files. Each page scan
+records violations, passes, and incomplete checks from axe-core.
+
+The diff engine compares nodes by URL, rule ID, and CSS selector.
+A node present only in the current scan is a regression. A node present
+only in the baseline is a fixed issue. An entirely new violation rule
+marks all its nodes as new violations.
+
+GitHub Actions workflow commands annotate pull requests. Each regression
+produces a warning or error annotation. A clean diff produces a notice.
+
+The scanner uses Playwright to load pages and axe-core to audit them.
+It supports custom viewports, timeouts, WCAG tag filters, and rule
+exclusion lists.
+
 ## Architecture
 
 ```
@@ -153,7 +154,7 @@ from `fixtures/scans/` and verifies expected behavior.
 npm test
 ```
 
-The test suite includes 38 deterministic tests. It covers baseline
+The test suite covers baseline
 loading, diff computation, and annotation formatting.
 
 ## Sample fixtures
